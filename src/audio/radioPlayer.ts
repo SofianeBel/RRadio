@@ -15,6 +15,12 @@ export type TrackEndedCallback = () => void;
 
 class RadioPlayer {
   private audio: HTMLAudioElement | null = null;
+  // Idle second element that buffers the next radio track to avoid a gap
+  private nextAudio: HTMLAudioElement | null = null;
+  private preloadedUrl: string | null = null;
+  private radioErrorStreak = 0;
+  // Bumped on every new src so stale loadedmetadata seeks are ignored
+  private loadToken = 0;
   private currentMode: 'radio' | 'ondemand' = 'radio';
   private currentStationId: string | null = null;
   private onDemandTrack: RadioTrack | null = null;
@@ -38,52 +44,8 @@ class RadioPlayer {
   public init() {
     if (this.audio) return;
     try {
-      this.audio = new Audio();
-      this.audio.preload = 'auto';
-      this.audio.volume = this.isMuted ? 0 : this.volume;
-
-      // Handle track end
-      this.audio.addEventListener('ended', () => {
-        if (this.currentMode === 'radio' && this.currentStationId) {
-          this.advanceStationTrack(this.currentStationId);
-        } else if (this.currentMode === 'ondemand' && !this.isYouTube) {
-          if (!this.hasFiredEnded) {
-            this.hasFiredEnded = true;
-            for (const cb of this.onTrackEndedCallbacks) {
-              cb();
-            }
-          }
-        }
-      });
-
-      // HTML5 timeupdate event for immediate low-latency UI progress
-      this.audio.addEventListener('timeupdate', () => {
-        if (this.currentMode === 'ondemand' && !this.isYouTube && this.onDemandTrack && this.audio) {
-          const progress = Math.floor(this.audio.currentTime);
-          this.notifyTrackChange('ondemand', this.onDemandTrack, progress);
-
-          if (
-            this.audio.duration > 0 &&
-            this.audio.currentTime >= this.audio.duration - 0.4 &&
-            !this.hasFiredEnded
-          ) {
-            this.hasFiredEnded = true;
-            for (const cb of this.onTrackEndedCallbacks) {
-              cb();
-            }
-          }
-        }
-      });
-
-      this.audio.addEventListener('error', (e) => {
-        console.warn('Audio stream playback error:', e);
-        if (this.currentMode === 'ondemand' && !this.isYouTube && !this.hasFiredEnded) {
-          this.hasFiredEnded = true;
-          for (const cb of this.onTrackEndedCallbacks) {
-            try { cb(); } catch {}
-          }
-        }
-      });
+      this.audio = this.createAudio();
+      this.nextAudio = this.createAudio();
 
       // Wire events now; load the iframe only when a YouTube track is selected.
       youtubePlayer.subscribeEnded(() => {
@@ -116,6 +78,76 @@ class RadioPlayer {
     } catch (e) {
       console.error('RadioPlayer initialization error:', e);
     }
+  }
+
+  private createAudio(): HTMLAudioElement {
+    const el = new Audio();
+    el.preload = 'auto';
+    el.volume = this.isMuted ? 0 : this.volume;
+
+    // Handle track end
+    el.addEventListener('ended', () => {
+      if (el !== this.audio) return;
+      if (this.currentMode === 'radio' && this.currentStationId) {
+        this.advanceStationTrack(this.currentStationId);
+      } else if (this.currentMode === 'ondemand' && !this.isYouTube) {
+        if (!this.hasFiredEnded) {
+          this.hasFiredEnded = true;
+          for (const cb of this.onTrackEndedCallbacks) {
+            cb();
+          }
+        }
+      }
+    });
+
+    // HTML5 timeupdate event for immediate low-latency UI progress
+    el.addEventListener('timeupdate', () => {
+      if (el !== this.audio) return;
+      if (this.currentMode === 'radio' && el.duration - el.currentTime < 30) {
+        this.preloadNextStationTrack();
+      }
+      if (this.currentMode === 'ondemand' && !this.isYouTube && this.onDemandTrack && this.audio) {
+        const progress = Math.floor(this.audio.currentTime);
+        this.notifyTrackChange('ondemand', this.onDemandTrack, progress);
+
+        if (
+          this.audio.duration > 0 &&
+          this.audio.currentTime >= this.audio.duration - 0.4 &&
+          !this.hasFiredEnded
+        ) {
+          this.hasFiredEnded = true;
+          for (const cb of this.onTrackEndedCallbacks) {
+            cb();
+          }
+        }
+      }
+    });
+
+    el.addEventListener('playing', () => {
+      if (el === this.audio) this.radioErrorStreak = 0;
+    });
+
+    el.addEventListener('error', (e) => {
+      if (el !== this.audio) return;
+      console.warn('Audio stream playback error:', e);
+      if (this.currentMode === 'radio' && this.currentStationId) {
+        // Skip the broken track, but stop after one full failed cycle (offline)
+        if (++this.radioErrorStreak < this.getStationTracks(this.currentStationId).length) {
+          this.advanceStationTrack(this.currentStationId);
+        } else {
+          console.warn('Every track on this station failed to load; retune to retry.');
+        }
+        return;
+      }
+      if (this.currentMode === 'ondemand' && !this.isYouTube && !this.hasFiredEnded) {
+        this.hasFiredEnded = true;
+        for (const cb of this.onTrackEndedCallbacks) {
+          try { cb(); } catch {}
+        }
+      }
+    });
+
+    return el;
   }
 
   public subscribeTrackChange(callback: TrackChangeCallback): () => void {
@@ -223,6 +255,8 @@ class RadioPlayer {
     this.currentStationId = stationId;
     this.onDemandTrack = null;
     this.isYouTube = false;
+    this.radioErrorStreak = 0;
+    this.clearPreload();
     youtubePlayer.pause();
 
     // The audio element is the single source of truth for what is on air
@@ -234,9 +268,11 @@ class RadioPlayer {
 
     try {
       this.audio.src = track.url;
+      const token = ++this.loadToken;
 
       // Seeking before metadata is loaded silently resets to 0; seek once metadata arrives
       this.audio.addEventListener('loadedmetadata', () => {
+        if (token !== this.loadToken) return;
         if (Number.isFinite(offsetSeconds) && offsetSeconds > 0) {
           try {
             this.audio!.currentTime = offsetSeconds;
@@ -267,6 +303,8 @@ class RadioPlayer {
     this.currentStationId = 'ondemand';
     this.onDemandTrack = trackMeta;
     this.hasFiredEnded = false;
+    this.clearPreload();
+    this.loadToken++;
 
     const targetUrl = trackUrl || trackMeta.url;
 
@@ -318,20 +356,21 @@ class RadioPlayer {
    * Advances to next track on the station in live radio mode
    */
   private advanceStationTrack(stationId: string) {
-    const manifestObj = radioManifest as Record<string, RadioTrack[]>;
-    const gta4Obj = GTA4_MANIFEST as Record<string, RadioTrack[]>;
-    const tracks = manifestObj[stationId] ?? gta4Obj[stationId] ?? [];
-    if (tracks.length === 0 || !this.audio) return;
-
-    // Advance sequentially from the track that actually just finished
-    const currentIndex = this.currentRadioTrack
-      ? tracks.findIndex(t => t.filename === this.currentRadioTrack!.filename)
-      : -1;
-    const nextTrack = tracks[(currentIndex + 1 + tracks.length) % tracks.length];
+    const nextTrack = this.getNextStationTrack(stationId);
+    if (!nextTrack || !this.audio) return;
 
     this.currentRadioTrack = nextTrack;
+    this.loadToken++;
     try {
-      this.audio.src = nextTrack.url;
+      if (this.nextAudio && this.preloadedUrl === nextTrack.url && !this.nextAudio.error) {
+        // Swap in the element that already buffered this track
+        [this.audio, this.nextAudio] = [this.nextAudio, this.audio];
+        this.audio.volume = this.isMuted ? 0 : this.volume;
+        this.clearPreload();
+      } else {
+        this.clearPreload();
+        this.audio.src = nextTrack.url;
+      }
       if (this.isPlaying && !this.isMuted) {
         this.audio.play().catch(e => {
           console.warn('Radio track advance playback error:', e);
@@ -343,14 +382,44 @@ class RadioPlayer {
     }
   }
 
+  private getStationTracks(stationId: string): RadioTrack[] {
+    const manifestObj = radioManifest as Record<string, RadioTrack[]>;
+    const gta4Obj = GTA4_MANIFEST as Record<string, RadioTrack[]>;
+    return manifestObj[stationId] ?? gta4Obj[stationId] ?? [];
+  }
+
+  /** Track after the one actually playing, wrapping at the end of the station */
+  private getNextStationTrack(stationId: string): RadioTrack | null {
+    const tracks = this.getStationTracks(stationId);
+    if (tracks.length === 0) return null;
+    const currentIndex = this.currentRadioTrack
+      ? tracks.findIndex(t => t.filename === this.currentRadioTrack!.filename)
+      : -1;
+    return tracks[(currentIndex + 1 + tracks.length) % tracks.length];
+  }
+
+  /** Buffer the next radio track in the idle element during the last seconds of the current one */
+  private preloadNextStationTrack() {
+    if (!this.nextAudio || !this.currentStationId) return;
+    const nextTrack = this.getNextStationTrack(this.currentStationId);
+    if (!nextTrack || this.preloadedUrl === nextTrack.url) return;
+    this.preloadedUrl = nextTrack.url;
+    this.nextAudio.src = nextTrack.url;
+  }
+
+  private clearPreload() {
+    if (!this.nextAudio || this.preloadedUrl === null) return;
+    this.preloadedUrl = null;
+    this.nextAudio.removeAttribute('src');
+    this.nextAudio.load();
+  }
+
   /**
    * Computes the live radio position based on elapsed time
    * so stations progress continuously in real-time
    */
   public calculateLiveStationPosition(stationId: string): { track: RadioTrack; offsetSeconds: number; trackIndex: number } | null {
-    const manifestObj = radioManifest as Record<string, RadioTrack[]>;
-    const gta4Obj = GTA4_MANIFEST as Record<string, RadioTrack[]>;
-    const tracks: RadioTrack[] = manifestObj[stationId] ?? gta4Obj[stationId] ?? [];
+    const tracks = this.getStationTracks(stationId);
 
     const totalCycleSeconds = tracks.reduce((acc, t) => acc + (t.duration || 240), 0);
     if (totalCycleSeconds === 0) return null;
