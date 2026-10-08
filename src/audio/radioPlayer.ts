@@ -13,6 +13,11 @@ export interface RadioTrack {
 export type TrackChangeCallback = (stationId: string, track: RadioTrack, progressSeconds: number) => void;
 export type TrackEndedCallback = () => void;
 
+// Recorded station-switch sound; it loops until the new station is audible
+const TUNING_STATIC_URL = '/sfx/radio-switch.mp3';
+const MIN_TUNING_STATIC_MS = 250;
+const MAX_TUNING_STATIC_MS = 10000;
+
 class RadioPlayer {
   private audio: HTMLAudioElement | null = null;
   // Idle second element that buffers the next radio track to avoid a gap
@@ -34,7 +39,9 @@ class RadioPlayer {
   private onTrackChangeCallbacks: TrackChangeCallback[] = [];
   private onTrackEndedCallbacks: TrackEndedCallback[] = [];
   private progressInterval: number | null = null;
-  private audioCtx: AudioContext | null = null;
+  private tuningStatic: HTMLAudioElement | null = null;
+  private tuningStartedAt = 0;
+  private tuningStopTimer: number | null = null;
 
   constructor() {
     // Generate an epoch offset so stations start mid-broadcast realistically
@@ -46,6 +53,9 @@ class RadioPlayer {
     try {
       this.audio = this.createAudio();
       this.nextAudio = this.createAudio();
+      this.tuningStatic = new Audio(TUNING_STATIC_URL);
+      this.tuningStatic.preload = 'auto';
+      this.tuningStatic.loop = true;
 
       // Wire events now; load the iframe only when a YouTube track is selected.
       youtubePlayer.subscribeEnded(() => {
@@ -124,7 +134,9 @@ class RadioPlayer {
     });
 
     el.addEventListener('playing', () => {
-      if (el === this.audio) this.radioErrorStreak = 0;
+      if (el !== this.audio) return;
+      this.radioErrorStreak = 0;
+      this.stopTuningStatic();
     });
 
     el.addEventListener('error', (e) => {
@@ -136,6 +148,7 @@ class RadioPlayer {
           this.advanceStationTrack(this.currentStationId);
         } else {
           console.warn('Every track on this station failed to load; retune to retry.');
+          this.stopTuningStatic(true);
         }
         return;
       }
@@ -169,6 +182,9 @@ class RadioPlayer {
     if (this.audio && !this.isMuted) {
       this.audio.volume = this.volume;
     }
+    if (this.tuningStatic) {
+      this.tuningStatic.volume = this.volume;
+    }
     youtubePlayer.setVolume(this.volume * 100);
   }
 
@@ -177,6 +193,7 @@ class RadioPlayer {
     if (this.audio) {
       this.audio.volume = muted ? 0 : this.volume;
     }
+    if (muted) this.stopTuningStatic(true);
     youtubePlayer.setMute(muted);
     if (this.currentMode === 'ondemand') {
       if (muted) {
@@ -208,6 +225,7 @@ class RadioPlayer {
 
   public pause() {
     this.isPlaying = false;
+    this.stopTuningStatic(true);
     if (this.isYouTube) {
       youtubePlayer.pause();
     } else if (this.audio) {
@@ -304,6 +322,7 @@ class RadioPlayer {
     this.onDemandTrack = trackMeta;
     this.hasFiredEnded = false;
     this.clearPreload();
+    this.stopTuningStatic(true);
     this.loadToken++;
 
     const targetUrl = trackUrl || trackMeta.url;
@@ -483,47 +502,37 @@ class RadioPlayer {
   }
 
   /**
-   * FM Tuning Static audio synthesizer
+   * Station-switch static: starts at a random point of the recording and
+   * keeps looping while the new station loads, like the in-game radio
    */
-  public playTuningStatic(durationMs: number = 200) {
-    try {
-      if (!this.audioCtx) {
-        const AudioContextClass = window.AudioContext;
-        if (!AudioContextClass) return;
-        this.audioCtx = new AudioContextClass();
-      }
-      if (this.audioCtx.state === 'suspended') {
-        this.audioCtx.resume();
-      }
+  public playTuningStatic() {
+    const sfx = this.tuningStatic;
+    if (!sfx || this.isMuted || !this.isPlaying) return;
+    this.cancelTuningStop();
+    // Safety cap in case the station never starts (offline, autoplay block)
+    this.tuningStopTimer = window.setTimeout(() => this.stopTuningStatic(true), MAX_TUNING_STATIC_MS);
+    if (!sfx.paused) return;
+    if (sfx.duration > 0) sfx.currentTime = Math.random() * sfx.duration;
+    sfx.volume = this.volume;
+    this.tuningStartedAt = performance.now();
+    sfx.play().catch(() => {});
+  }
 
-      const bufferSize = this.audioCtx.sampleRate * (durationMs / 1000);
-      const buffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
+  private stopTuningStatic(immediate = false) {
+    const sfx = this.tuningStatic;
+    if (!sfx || sfx.paused) return;
+    this.cancelTuningStop();
+    const wait = immediate ? 0 : Math.max(0, MIN_TUNING_STATIC_MS - (performance.now() - this.tuningStartedAt));
+    this.tuningStopTimer = window.setTimeout(() => {
+      this.tuningStopTimer = null;
+      sfx.pause();
+    }, wait);
+  }
 
-      const noiseSource = this.audioCtx.createBufferSource();
-      noiseSource.buffer = buffer;
-
-      const filter = this.audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1400, this.audioCtx.currentTime);
-      filter.Q.setValueAtTime(3.0, this.audioCtx.currentTime);
-
-      const gain = this.audioCtx.createGain();
-      gain.gain.setValueAtTime(0.01, this.audioCtx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.25, this.audioCtx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + durationMs / 1000);
-
-      noiseSource.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.audioCtx.destination);
-
-      noiseSource.start();
-      noiseSource.stop(this.audioCtx.currentTime + durationMs / 1000);
-    } catch (e) {
-      // ignore
+  private cancelTuningStop() {
+    if (this.tuningStopTimer !== null) {
+      window.clearTimeout(this.tuningStopTimer);
+      this.tuningStopTimer = null;
     }
   }
 }

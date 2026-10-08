@@ -25,7 +25,7 @@
 >
 > - RRadio is **not** affiliated with, authorized, maintained, sponsored, or endorsed by **Rockstar Games, Inc.**, **Take-Two Interactive Software, Inc.**, **Google LLC**, or any of their affiliates.
 > - "Grand Theft Auto", "GTA", "Vice City", and all station names and logos are registered trademarks of Take-Two Interactive Software, Inc.
-> - **No copyrighted audio files or game files are bundled with this repository or installer.** Audio streams on the fly from public web archives and personal streaming accounts.
+> - **No copyrighted music or game files are bundled with this repository or installer.** Music streams on the fly from public web archives and personal streaming accounts. The only bundled audio is a short station-switch sound effect (see [DISCLAIMER.md](DISCLAIMER.md)).
 > - **Notice of Ephemeral Status**: Because this fan project exists in an intellectual property grey zone, this repository or project may be taken down or deleted at any time upon request from valid rights holders.
 >
 > For full details, please read our [Legal Disclaimer](DISCLAIMER.md).
@@ -44,7 +44,7 @@ RRadio brings the Vice City radio dial straight to your Windows desktop. Designe
 ### Why RRadio?
 
 - **True Game Focus Preservation**: The HUD uses native Windows API flags (`WS_EX_NOACTIVATE` and `WS_EX_TRANSPARENT`). It never steals keyboard focus and never alt-tabs you out of full-screen borderless games.
-- **Instant Radio Tuning**: Switch seamlessly across 8 classic radio stations with procedural analog static sound effects.
+- **Instant Radio Tuning**: Switch seamlessly across 8 classic radio stations with the classic station-switch static while the new station loads.
 - **On-Demand Music**: Drill down into YouTube Music playlists and mixes directly from the wheel without opening a browser tab.
 - **Discord Rich Presence**: Broadcast live track titles, album cover art, and real-time progress bars to your Discord profile.
 
