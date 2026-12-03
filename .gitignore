@@ -75,6 +75,9 @@ graphify-out/
 cache/
 .cache/
 
+# Agent notes between sessions (personal)
+memory/
+
 # Promo and video working files (large, local only)
 artifacts/promo/
 artifacts/ae-promo/
