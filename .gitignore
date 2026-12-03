@@ -74,3 +74,8 @@ graphify-out/
 .cursor/rules/*.tmp
 cache/
 .cache/
+
+# Promo and video working files (large, local only)
+artifacts/promo/
+artifacts/ae-promo/
+artifacts/discord-assets/
