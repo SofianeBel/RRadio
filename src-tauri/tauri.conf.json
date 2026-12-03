@@ -58,6 +58,9 @@
     "windows": {
       "wix": {
         "upgradeCode": "ecc20f55-c12e-56c3-a3e8-db5469262de3"
+      },
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
       }
     }
   }
