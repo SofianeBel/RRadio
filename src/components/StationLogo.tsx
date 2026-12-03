@@ -9,7 +9,7 @@ interface StationLogoProps {
   size?: number;
 }
 
-export const StationLogo: React.FC<StationLogoProps> = ({
+const StationLogoBase: React.FC<StationLogoProps> = ({
   station,
   album,
   className = '',
@@ -370,3 +370,5 @@ export const StationLogo: React.FC<StationLogoProps> = ({
       );
   }
 };
+
+export const StationLogo = React.memo(StationLogoBase);

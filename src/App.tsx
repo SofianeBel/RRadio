@@ -37,6 +37,9 @@ const OnboardingDialog = React.lazy(() =>
   import('./components/OnboardingDialog').then(module => ({ default: module.OnboardingDialog }))
 );
 
+const EMPTY_PLAYLISTS: OnDemandPlaylist[] = [];
+const EMPTY_QUEUE: OnDemandTrack[] = [];
+
 export const App: React.FC = () => {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const { t } = useTranslation(settings.language);
@@ -99,6 +102,14 @@ export const App: React.FC = () => {
   const [virtualPlaylistIndex, setVirtualPlaylistIndex] = useState(0);
   const [virtualQueueIndex, setVirtualQueueIndex] = useState(0);
 
+  // Progress is only drawn by the queue scrubber and the phone; skip the per-second App render otherwise.
+  const isProgressVisible = isPhoneOpen || (isSelectorVisible && mode === 'ondemand' && onDemandLevel === 'queue');
+  const isProgressVisibleRef = useRef(isProgressVisible);
+  useEffect(() => {
+    isProgressVisibleRef.current = isProgressVisible;
+    if (isProgressVisible) setTrackProgress(trackProgressRef.current);
+  }, [isProgressVisible]);
+
   const [activeLiveTrack, setActiveLiveTrack] = useState<RadioTrack | null>(null);
   const [ytmPlaylists, setYtmPlaylists] = useState<OnDemandPlaylist[]>(YTM_CURATED_MIXES);
 
@@ -158,12 +169,12 @@ export const App: React.FC = () => {
 
   const currentPlaylists = activeProvider.id === 'youtube_music'
     ? ytmPlaylists
-    : (PLAYLISTS[activeProvider.id] || []);
+    : (PLAYLISTS[activeProvider.id] || EMPTY_PLAYLISTS);
   const plLen = currentPlaylists.length || 1;
   const activePlaylistIndex = ((virtualPlaylistIndex % plLen) + plLen) % plLen;
   const activePlaylist = currentPlaylists[activePlaylistIndex] || currentPlaylists[0];
 
-  const currentQueue: OnDemandTrack[] = activePlaylist?.tracks || [];
+  const currentQueue: OnDemandTrack[] = activePlaylist?.tracks || EMPTY_QUEUE;
   const qLen = currentQueue.length || 1;
   const activeQueueIndex = ((virtualQueueIndex % qLen) + qLen) % qLen;
   const activeQueueTrack = currentQueue[activeQueueIndex] || activePlaylist?.tracks[0];
@@ -244,7 +255,7 @@ export const App: React.FC = () => {
 
       trackProgressRef.current = progressSeconds;
       setActiveLiveTrack(track);
-      setTrackProgress(progressSeconds);
+      if (isProgressVisibleRef.current) setTrackProgress(progressSeconds);
     });
     // Auto-advance On Demand queue when a song finishes
     const unsubscribeEnded = radioPlayer.subscribeTrackEnded(() => {

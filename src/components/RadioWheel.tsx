@@ -42,7 +42,7 @@ interface RadioWheelProps {
   onNavigateBack: () => void;
 }
 
-export const RadioWheel: React.FC<RadioWheelProps> = ({
+const RadioWheelBase: React.FC<RadioWheelProps> = ({
   isOpen,
   uiStyle,
   language = 'fr',
@@ -272,16 +272,10 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
               >
                 {/* ================= MODE 1: LIVE RADIO STREAM ================= */}
                 {isRadio && (
-                  <motion.div
+                  <div
                     key="radio_stream_view"
-                    className="absolute top-0 h-[116px] flex items-center"
-                    animate={{ x: -(virtualRadioIndex * stride) }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 38, mass: 0.75 }}
-                    style={{
-                      left: '50%',
-                      marginLeft: `-${cardSize / 2}px`,
-                      willChange: 'transform'
-                    }}
+                    className="radio-hud-tape absolute top-0 h-[116px] flex items-center"
+                    style={{ transform: `translate3d(${-(virtualRadioIndex * stride)}px, 0, 0)`, left: '50%', marginLeft: `-${cardSize / 2}px` }}
                   >
                     {radioSlotIndices.map((slotIndex) => {
                       const itemIndex = ((slotIndex % stations.length) + stations.length) % stations.length;
@@ -293,10 +287,10 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                         <div
                           key={`radio_slot_${slotIndex}`}
                           onClick={() => onSelectOffset(slotIndex - virtualRadioIndex)}
-                          className={`absolute cursor-pointer transition-[opacity,filter] duration-150 ease-out ${
+                          className={`absolute cursor-pointer transition-[opacity,transform] duration-200 ease-out ${
                             isCenter
                               ? 'z-20 opacity-100 scale-[1.09]'
-                              : 'opacity-70 hover:opacity-95 z-10 filter brightness-90 scale-[0.95]'
+                              : 'opacity-60 hover:opacity-95 z-10 scale-[0.95]'
                           }`}
                           style={{
                             left: `${leftPos}px`,
@@ -308,7 +302,7 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                         </div>
                       );
                     })}
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* ================= MODE 2: ON DEMAND (3-LEVEL ELEVATOR + CONTINUOUS TAPE) ================= */}
@@ -325,15 +319,9 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                         exit="exit"
                         className="absolute top-0 h-[116px] flex items-center justify-center w-full"
                       >
-                        <motion.div
-                          className="absolute top-0 h-[116px] flex items-center"
-                          animate={{ x: -(virtualProviderIndex * stride) }}
-                          transition={{ type: 'spring', stiffness: 450, damping: 38, mass: 0.75 }}
-                          style={{
-                            left: '50%',
-                            marginLeft: `-${cardSize / 2}px`,
-                            willChange: 'transform'
-                          }}
+                        <div
+                          className="radio-hud-tape absolute top-0 h-[116px] flex items-center"
+                          style={{ transform: `translate3d(${-(virtualProviderIndex * stride)}px, 0, 0)`, left: '50%', marginLeft: `-${cardSize / 2}px` }}
                         >
                           {providerSlotIndices.map((slotIndex) => {
                             const itemIndex = ((slotIndex % pLen) + pLen) % pLen;
@@ -345,10 +333,10 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                               <div
                                 key={`p_slot_${slotIndex}`}
                                 onClick={() => onSelectProviderOffset(slotIndex - virtualProviderIndex)}
-                                className={`absolute cursor-pointer transition-[opacity,filter] duration-150 ease-out ${
+                                className={`absolute cursor-pointer transition-[opacity,transform] duration-200 ease-out ${
                                   isCenter
                                     ? 'z-20 opacity-100 scale-[1.09]'
-                                    : 'opacity-70 hover:opacity-95 z-10 filter brightness-90 scale-[0.95]'
+                                    : 'opacity-60 hover:opacity-95 z-10 scale-[0.95]'
                                 }`}
                                 style={{
                                   left: `${leftPos}px`,
@@ -360,7 +348,7 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                               </div>
                             );
                           })}
-                        </motion.div>
+                        </div>
                       </motion.div>
                     )}
 
@@ -375,15 +363,9 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                         exit="exit"
                         className="absolute top-0 h-[116px] flex items-center justify-center w-full"
                       >
-                        <motion.div
-                          className="absolute top-0 h-[116px] flex items-center"
-                          animate={{ x: -(virtualPlaylistIndex * stride) }}
-                          transition={{ type: 'spring', stiffness: 450, damping: 38, mass: 0.75 }}
-                          style={{
-                            left: '50%',
-                            marginLeft: `-${cardSize / 2}px`,
-                            willChange: 'transform'
-                          }}
+                        <div
+                          className="radio-hud-tape absolute top-0 h-[116px] flex items-center"
+                          style={{ transform: `translate3d(${-(virtualPlaylistIndex * stride)}px, 0, 0)`, left: '50%', marginLeft: `-${cardSize / 2}px` }}
                         >
                           {playlistSlotIndices.map((slotIndex) => {
                             const itemIndex = ((slotIndex % plLen) + plLen) % plLen;
@@ -397,10 +379,10 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                               <div
                                 key={`pl_slot_${slotIndex}`}
                                 onClick={() => onSelectPlaylistOffset(slotIndex - virtualPlaylistIndex)}
-                                className={`absolute cursor-pointer transition-[opacity,filter] duration-150 ease-out ${
+                                className={`absolute cursor-pointer transition-[opacity,transform] duration-200 ease-out ${
                                   isCenter
                                     ? 'z-20 opacity-100 scale-[1.09]'
-                                    : 'opacity-70 hover:opacity-95 z-10 filter brightness-90 scale-[0.95]'
+                                    : 'opacity-60 hover:opacity-95 z-10 scale-[0.95]'
                                 }`}
                                 style={{
                                   left: `${leftPos}px`,
@@ -412,7 +394,7 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                               </div>
                             );
                           })}
-                        </motion.div>
+                        </div>
                       </motion.div>
                     )}
 
@@ -435,16 +417,10 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                             </span>
                           </div>
                         ) : (
-                          <motion.div
-                            className="absolute top-0 h-[116px] flex items-center"
-                            animate={{ x: -(virtualQueueIndex * stride) }}
-                            transition={{ type: 'spring', stiffness: 450, damping: 38, mass: 0.75 }}
-                            style={{
-                              left: '50%',
-                              marginLeft: `-${cardSize / 2}px`,
-                              willChange: 'transform'
-                            }}
-                          >
+                          <div
+                            className="radio-hud-tape absolute top-0 h-[116px] flex items-center"
+                            style={{ transform: `translate3d(${-(virtualQueueIndex * stride)}px, 0, 0)`, left: '50%', marginLeft: `-${cardSize / 2}px` }}
+                        >
                             {queueSlotIndices.map((slotIndex) => {
                               const itemIndex = ((slotIndex % qLen) + qLen) % qLen;
                               const isCenter = slotIndex === virtualQueueIndex;
@@ -458,10 +434,10 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                                 <div
                                   key={`q_slot_${slotIndex}`}
                                   onClick={() => onSelectQueueOffset(slotIndex - virtualQueueIndex)}
-                                  className={`absolute cursor-pointer transition-[opacity,filter] duration-150 ease-out ${
+                                  className={`absolute cursor-pointer transition-[opacity,transform] duration-200 ease-out ${
                                     isCenter
                                       ? 'z-20 opacity-100 scale-[1.09]'
-                                      : 'opacity-70 hover:opacity-95 z-10 filter brightness-90 scale-[0.95]'
+                                      : 'opacity-60 hover:opacity-95 z-10 scale-[0.95]'
                                   }`}
                                   style={{
                                     left: `${leftPos}px`,
@@ -473,7 +449,7 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                                 </div>
                               );
                             })}
-                          </motion.div>
+                          </div>
                         )}
                       </motion.div>
                     )}
@@ -650,9 +626,9 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
                 </span>
                 <div className="radio-hud-progress relative flex-1 h-1.5 bg-white/20 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#F1F3F5] transition-all duration-300"
+                    className="h-full w-full origin-left bg-[#F1F3F5] transition-transform duration-500 ease-linear"
                     style={{
-                      width: `${Math.min(100, (trackProgress / activeQueueTrack.duration) * 100)}%`
+                      transform: `scaleX(${Math.min(1, Math.max(0, trackProgress / (activeQueueTrack.duration || 1)))})`
                     }}
                   />
                 </div>
@@ -694,3 +670,5 @@ export const RadioWheel: React.FC<RadioWheelProps> = ({
     </AnimatePresence>
   );
 };
+
+export const RadioWheel = React.memo(RadioWheelBase);

@@ -506,3 +506,17 @@
     padding: 8px;
   }
 }
+
+/* Carousel slide runs on the compositor: a CSS transition on transform keeps gliding even while
+   React re-renders or audio loads during a station switch. Retargets smoothly on rapid presses. */
+.radio-hud-tape {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-hud-tape,
+  .radio-hud-tape > div {
+    transition: none;
+  }
+}

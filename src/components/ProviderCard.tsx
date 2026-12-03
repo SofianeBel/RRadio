@@ -17,7 +17,7 @@ interface ProviderCardProps {
   language?: Language;
 }
 
-export const ProviderCard: React.FC<ProviderCardProps> = ({
+const ProviderCardBase: React.FC<ProviderCardProps> = ({
   provider,
   playlist,
   track,
@@ -257,3 +257,5 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
 
   return null;
 };
+
+export const ProviderCard = React.memo(ProviderCardBase);
