@@ -30,7 +30,7 @@ const toPhysicalRegion = (element: HTMLElement): NativeHitRegion | null => {
 
 /**
  * Sends explicit visible component rectangles to native hit testing.
- * DOM mutations cover mount/unmount and Framer Motion transforms; resize and
+ * DOM mutations cover mount/unmount and class changes; resize and
  * scroll events cover responsive layout and viewport/DPI changes.
  */
 export const useNativeHitRegions = (stateKey = '') => {
@@ -71,7 +71,9 @@ export const useNativeHitRegions = (stateKey = '') => {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['class', 'style', 'data-native-hit-region', 'data-native-hit-padding']
+      // No 'style': Framer Motion rewrites it every animation frame, which would force a layout read
+      // per frame. Open/close transitions are followed by the frames below, sizes by ResizeObserver.
+      attributeFilter: ['class', 'data-native-hit-region', 'data-native-hit-padding']
     });
 
     const visualViewport = window.visualViewport;
@@ -81,10 +83,10 @@ export const useNativeHitRegions = (stateKey = '') => {
     visualViewport?.addEventListener('scroll', schedule);
     schedule();
     const followUpFrames: number[] = [];
-    let animationFramesRemaining = 14;
+    // Follow open/close transitions by time, not frame count, so 144 Hz screens get the same coverage.
+    const followUntil = performance.now() + 400;
     const followAnimation = () => {
-      if (disposed || animationFramesRemaining <= 0) return;
-      animationFramesRemaining -= 1;
+      if (disposed || performance.now() > followUntil) return;
       schedule();
       followUpFrames.push(window.requestAnimationFrame(followAnimation));
     };
