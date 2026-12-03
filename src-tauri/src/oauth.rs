@@ -224,7 +224,7 @@ pub fn start_oauth_flow(
         urlencoding(&code_challenge)
     );
 
-    // 4. Temporarily lower RRadio window priority so system browser appears in foreground
+    // 4. Temporarily lower TuneWheel window priority so system browser appears in foreground
     lower_window_for_oauth(&app_handle);
 
     // 5. Open default system browser with ShellExecuteW
@@ -263,13 +263,13 @@ pub fn start_oauth_flow(
                         eprintln!("Google OAuth returned error: {}", err);
                         let html_denied = r#"<!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><title>RRadio - Connexion Annulée</title></head>
+<head><meta charset="utf-8"><title>TuneWheel - Connexion Annulée</title></head>
 <body style="background:#0b0b0e;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:60px 20px;margin:0;">
     <div style="max-width:480px;margin:40px auto;background:#15171e;padding:40px;border-radius:24px;border:1px solid rgba(239,68,68,0.4);box-shadow:0 15px 40px rgba(0,0,0,0.8);">
         <h1 style="color:#ef4444;margin:0 0 12px;font-size:24px;letter-spacing:1px;font-weight:900;">Connexion Non Autorisée</h1>
         <p style="color:#a1a1aa;font-size:14px;line-height:1.6;margin:0 0 24px;">L'autorisation a été annulée ou refusée dans Google. Aucune modification n'a été effectuée.</p>
         <div style="display:inline-block;padding:12px 24px;background:rgba(239,68,68,0.15);color:#fca5a5;border-radius:12px;font-weight:bold;font-size:13px;border:1px solid rgba(239,68,68,0.4);">
-            Vous pouvez fermer cet onglet et réessayer dans RRadio.
+            Vous pouvez fermer cet onglet et réessayer dans TuneWheel.
         </div>
     </div>
 </body>
@@ -296,10 +296,10 @@ pub fn start_oauth_flow(
                         // Found valid authorization code! Send success page to browser and exit loop
                         let html_response = r#"<!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><title>RRadio - Connexion Réussie</title></head>
+<head><meta charset="utf-8"><title>TuneWheel - Connexion Réussie</title></head>
 <body style="background:#0b0b0e;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:60px 20px;margin:0;">
     <div style="max-width:480px;margin:40px auto;background:#15171e;padding:40px;border-radius:24px;border:1px solid rgba(255,42,133,0.3);box-shadow:0 15px 40px rgba(0,0,0,0.8);">
-        <h1 style="color:#FF2A85;margin:0 0 12px;font-size:24px;letter-spacing:1px;font-weight:900;">RRadio - Connexion Réussie !</h1>
+        <h1 style="color:#FF2A85;margin:0 0 12px;font-size:24px;letter-spacing:1px;font-weight:900;">TuneWheel - Connexion Réussie !</h1>
         <p style="color:#a1a1aa;font-size:14px;line-height:1.6;margin:0 0 24px;">Votre compte Google est désormais authentifié avec votre overlay GTA 6.</p>
         <div style="display:inline-block;padding:12px 24px;background:rgba(0,229,255,0.15);color:#00E5FF;border-radius:12px;font-weight:bold;font-size:13px;border:1px solid rgba(0,229,255,0.4);">
             Vous pouvez fermer cet onglet et retourner dans votre jeu.

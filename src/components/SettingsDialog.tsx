@@ -167,8 +167,8 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
     if (!cId) {
       setOauthError(
         settings.language === 'en'
-          ? 'This version of RRadio does not have a public Google Client ID configured.'
-          : "Cette version de RRadio n'a pas d'ID client Google public configuré."
+          ? 'This version of TuneWheel does not have a public Google Client ID configured.'
+          : "Cette version de TuneWheel n'a pas d'ID client Google public configuré."
       );
       return;
     }
@@ -948,7 +948,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
                                 <Music className="w-3 h-3 text-[#5865F2]" />
                               )}
                               <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5865F2]">
-                                {settings.discord.activityType === 'playing' ? `${t.discord.playing} RRadio` : `${t.discord.listeningTo} RRadio`}
+                                {settings.discord.activityType === 'playing' ? `${t.discord.playing} TuneWheel` : `${t.discord.listeningTo} TuneWheel`}
                               </span>
                             </div>
 

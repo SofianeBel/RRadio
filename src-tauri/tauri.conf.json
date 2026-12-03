@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RRadio",
+  "productName": "TuneWheel",
   "version": "0.1.7",
   "identifier": "com.sifly.rradio",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "news",
-        "title": "RRadio News",
+        "title": "TuneWheel News",
         "url": "index.html?news",
         "width": 420,
         "height": 160,
@@ -54,6 +54,11 @@
       "icons/128x128@2x.png",
       "icons/icon.ico",
       "icons/icon.png"
-    ]
+    ],
+    "windows": {
+      "wix": {
+        "upgradeCode": "ecc20f55-c12e-56c3-a3e8-db5469262de3"
+      }
+    }
   }
 }

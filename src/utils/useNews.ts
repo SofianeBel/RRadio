@@ -81,7 +81,7 @@ export function useNews(settings: AppSettings, muted: boolean, onboarding: boole
   }, [alert, settings.overlay.theme, settings.language]);
 
   const preview = () => show({
-    id: 'preview', source: 'RRadio', sourceIcon: '', url: '', publishedAt: new Date().toISOString(),
+    id: 'preview', source: 'TuneWheel', sourceIcon: '', url: '', publishedAt: new Date().toISOString(),
     title: settings.language === 'fr' ? 'Aperçu · Vos actualités GTA, Red Dead et Rockstar.' : 'Preview · Your GTA, Red Dead and Rockstar news.'
   }, true);
 

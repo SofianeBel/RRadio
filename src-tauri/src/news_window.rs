@@ -155,7 +155,7 @@ mod tests {
                 id: "preview".to_string(),
                 title: "Preview".to_string(),
                 url: url.to_string(),
-                source: "RRadio".to_string(),
+                source: "TuneWheel".to_string(),
                 source_icon: String::new(),
                 published_at: "Today".to_string(),
             },

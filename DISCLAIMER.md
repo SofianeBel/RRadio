@@ -1,12 +1,12 @@
 # Legal Disclaimer and Notices
 
-Please read this document carefully before using, cloning, or contributing to the RRadio project.
+Please read this document carefully before using, cloning, or contributing to the TuneWheel project.
 
 ## Non-Affiliation Notice
 
-RRadio is an independent, non-commercial open-source fan project created for preservation, research, and educational purposes.
+TuneWheel is an independent, non-commercial open-source fan project created for preservation, research, and educational purposes.
 
-RRadio is **not** affiliated with, sponsored by, authorized by, endorsed by, or in any way officially connected to:
+TuneWheel is **not** affiliated with, sponsored by, authorized by, endorsed by, or in any way officially connected to:
 
 - Rockstar Games, Inc.
 - Take-Two Interactive Software, Inc.
@@ -28,12 +28,12 @@ The use of these names, marks, and emulated interfaces is for descriptive, ident
 
 ## Content Hosting and Streaming Architecture
 
-RRadio is an interface and audio playback engine. It operates with strict separation of code and external media:
+TuneWheel is an interface and audio playback engine. It operates with strict separation of code and external media:
 
 1. **No Proprietary Game Files**: This repository contains no extracted game binaries, scripts, or reverse-engineered game engine code.
 2. **No Bundled Music**: This repository and all compiled executable binaries do not host, store, package, or distribute copyrighted music tracks. The only bundled audio is one short station-switch sound effect (`public/sfx/radio-switch.mp3`, about 12 seconds), a fan recording of the in-game radio switch sound. Rights holders can request its removal as described below.
 3. **External Stream Endpoints**: Radio playback retrieves audio on the fly from publicly accessible web preservation archives (Archive.org).
-4. **On-Demand API Integration**: On-Demand playback connects directly to YouTube Music using standard user authentication (OAuth 2.0 PKCE) or public YouTube embeds. RRadio does not download, rip, or bypass access restrictions.
+4. **On-Demand API Integration**: On-Demand playback connects directly to YouTube Music using standard user authentication (OAuth 2.0 PKCE) or public YouTube embeds. TuneWheel does not download, rip, or bypass access restrictions.
 
 ## Ephemeral Status and DMCA Takedown Notice
 

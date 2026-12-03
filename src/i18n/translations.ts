@@ -81,7 +81,7 @@ export const fr = {
     defaultAppId: 'ID Officiel par défaut',
     resetUrl: 'Réinitialiser',
     applicationId: 'APPLICATION ID DISCORD (CLIENT ID)',
-    rpcNotice: "La connexion RPC utilise le canal de communication local Discord IPC. Si Discord n'est pas ouvert, RRadio réessaie en arrière-plan sans ralentir l'application."
+    rpcNotice: "La connexion RPC utilise le canal de communication local Discord IPC. Si Discord n'est pas ouvert, TuneWheel réessaie en arrière-plan sans ralentir l'application."
   },
   services: {
     ytmConnected: 'COMPTE GOOGLE CONNECTÉ',
@@ -125,7 +125,7 @@ export const fr = {
       google: 'Google',
       controls: 'Contrôles'
     },
-    step1Title: 'BIENVENUE SUR RRADIO',
+    step1Title: 'BIENVENUE SUR TUNEWHEEL',
     step1Desc: "Choisissez votre langue de prédilection pour l'interface et les paramètres.",
     selectLanguageFr: 'Français',
     selectLanguageEn: 'English',
@@ -137,7 +137,7 @@ export const fr = {
     step3Title: 'CONNEXION GOOGLE & YOUTUBE MUSIC',
     step3Desc: 'Connectez votre compte pour charger vos playlists personnelles et supermix YouTube Music.',
     googleVerificationAlertTitle: 'AVIS DE VÉRIFICATION GOOGLE OAUTH',
-    googleVerificationAlertDesc: "L'application RRadio est actuellement en cours de vérification par Google. Lors de la connexion, Google peut afficher un avertissement 'Application non vérifiée'. Vous pouvez continuer sans risque (Paramètres avancés > Accéder à RRadio) ou ignorer cette étape et vous connecter plus tard.",
+    googleVerificationAlertDesc: "L'application TuneWheel est actuellement en cours de vérification par Google. Lors de la connexion, Google peut afficher un avertissement 'Application non vérifiée'. Vous pouvez continuer sans risque (Paramètres avancés > Accéder à TuneWheel) ou ignorer cette étape et vous connecter plus tard.",
     connectGoogle: 'SE CONNECTER AVEC GOOGLE',
     connectedAs: 'Connecté en tant que',
     skipForNow: 'Passer cette étape',
@@ -376,7 +376,7 @@ export const en: Translations = {
     defaultAppId: 'Default Official ID',
     resetUrl: 'Reset',
     applicationId: 'DISCORD APPLICATION ID (CLIENT ID)',
-    rpcNotice: 'RPC connection uses the local Discord IPC pipe. If Discord is not running, RRadio retries in the background without blocking performance.'
+    rpcNotice: 'RPC connection uses the local Discord IPC pipe. If Discord is not running, TuneWheel retries in the background without blocking performance.'
   },
   services: {
     ytmConnected: 'GOOGLE ACCOUNT CONNECTED',
@@ -420,7 +420,7 @@ export const en: Translations = {
       google: 'Google',
       controls: 'Controls'
     },
-    step1Title: 'WELCOME TO RRADIO',
+    step1Title: 'WELCOME TO TUNEWHEEL',
     step1Desc: 'Select your preferred language for the interface and configuration.',
     selectLanguageFr: 'Français',
     selectLanguageEn: 'English',
@@ -432,12 +432,12 @@ export const en: Translations = {
     step3Title: 'GOOGLE & YOUTUBE MUSIC CONNECTION',
     step3Desc: 'Connect your Google account to load your YouTube Music personal playlists and mixes.',
     googleVerificationAlertTitle: 'GOOGLE OAUTH VERIFICATION NOTICE',
-    googleVerificationAlertDesc: 'The RRadio application is currently undergoing official verification by Google. When signing in, Google may show an "App not verified" notice. You can safely proceed (Advanced > Go to RRadio) or skip this step and connect later.',
+    googleVerificationAlertDesc: 'The TuneWheel application is currently undergoing official verification by Google. When signing in, Google may show an "App not verified" notice. You can safely proceed (Advanced > Go to TuneWheel) or skip this step and connect later.',
     connectGoogle: 'SIGN IN WITH GOOGLE',
     connectedAs: 'Connected as',
     skipForNow: 'Skip for now',
     step4Title: 'HOTKEYS & CONTROLS',
-    step4Desc: 'Learn the global hotkeys to control RRadio while gaming or on your desktop.',
+    step4Desc: 'Learn the global hotkeys to control TuneWheel while gaming or on your desktop.',
     wheelShortcut: 'Show / Hide radio wheel',
     muteShortcut: 'Mute / Unmute audio',
     settingsShortcut: 'Open settings dialog',

@@ -53,9 +53,9 @@ jobs:
           VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.VITE_GOOGLE_CLIENT_SECRET || vars.VITE_GOOGLE_CLIENT_SECRET || '' }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: 'RRadio ${{ github.ref_name }}'
+          releaseName: 'TuneWheel ${{ github.ref_name }}'
           releaseBody: |
-            ## RRadio Windows Release ${{ github.ref_name }}
+            ## TuneWheel Windows Release ${{ github.ref_name }}
 
             Transparent gaming radio overlay and On-Demand player for Windows.
 
@@ -66,6 +66,6 @@ jobs:
             - Custom hotkey controls and transparent click-through overlay
 
             ### Legal Disclaimer
-            RRadio is an independent open-source fan project. It is **not** affiliated with, authorized, or endorsed by Rockstar Games, Take-Two Interactive Software, Inc., or Google LLC.
+            TuneWheel is an independent open-source fan project. It is **not** affiliated with, authorized, or endorsed by Rockstar Games, Take-Two Interactive Software, Inc., or Google LLC.
           releaseDraft: false
           prerelease: false

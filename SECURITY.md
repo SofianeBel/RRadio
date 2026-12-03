@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the latest release of RRadio receives security updates.
+Only the latest release of TuneWheel receives security updates.
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -11,7 +11,7 @@ Only the latest release of RRadio receives security updates.
 
 ## Reporting a Vulnerability
 
-We take the security of RRadio and its users seriously.
+We take the security of TuneWheel and its users seriously.
 
 If you discover a security vulnerability, please do not report it through public GitHub issues or public discussions.
 
@@ -33,6 +33,6 @@ Please provide as much information as possible to help us investigate and reprod
 
 ## Security Architecture Notes
 
-- **Local OAuth Loopback**: RRadio spawns a short-lived loopback HTTP listener strictly bound to `127.0.0.1` on a random port only during Google OAuth PKCE authorization. The listener terminates immediately once the authorization code is captured.
+- **Local OAuth Loopback**: TuneWheel spawns a short-lived loopback HTTP listener strictly bound to `127.0.0.1` on a random port only during Google OAuth PKCE authorization. The listener terminates immediately once the authorization code is captured.
 - **Local Storage**: User access tokens are stored in the local browser context. Do not share your application state or localStorage dumps publicly.
-- **No Remote Code Execution**: RRadio does not execute arbitrary remote code or download untrusted executable scripts.
+- **No Remote Code Execution**: TuneWheel does not execute arbitrary remote code or download untrusted executable scripts.

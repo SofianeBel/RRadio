@@ -8,7 +8,7 @@ interface AlertPayload { item: NewsItem; theme: 'gta4' | 'gta6'; language: 'fr' 
 export function NewsWindow() {
   const [payload, setPayload] = useState<AlertPayload | null>(null);
   useEffect(() => {
-    document.title = 'RRadio News';
+    document.title = 'TuneWheel News';
     let disposed = false;
     let unlisten: (() => void) | undefined;
     let revision = 0;

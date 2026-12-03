@@ -14,7 +14,7 @@ public static class NewsWindowProbe {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 }
 '@
-$newsHandle = [NewsWindowProbe]::FindWindow($null, 'RRadio News')
+$newsHandle = [NewsWindowProbe]::FindWindow($null, 'TuneWheel News')
 if ($newsHandle -eq [IntPtr]::Zero) {
   $newsProcess = @(Get-Process rradio -ErrorAction Stop)
   if ($newsProcess.Count -ne 1) { throw 'Expected exactly one owned native process' }

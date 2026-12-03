@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a defect or unexpected behavior in RRadio
+description: Report a defect or unexpected behavior in TuneWheel
 title: "fix: "
 labels: ["bug"]
 body:
@@ -18,8 +18,8 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: RRadio Version
-      description: What version of RRadio are you running?
+      label: TuneWheel Version
+      description: What version of TuneWheel are you running?
       placeholder: e.g. 0.1.0 or Git commit hash
     validations:
       required: true
@@ -36,7 +36,7 @@ body:
       label: Steps to Reproduce
       description: List the exact steps to reproduce the issue.
       placeholder: |
-        1. Launch RRadio
+        1. Launch TuneWheel
         2. Press F8 to summon HUD
         3. Switch station to Wave 103
         4. Observe behavior

@@ -1,6 +1,6 @@
-# Contributing to RRadio
+# Contributing to TuneWheel
 
-Thank you for your interest in contributing to RRadio. This document outlines the process for building the project, submitting bug reports, and opening pull requests.
+Thank you for your interest in contributing to TuneWheel. This document outlines the process for building the project, submitting bug reports, and opening pull requests.
 
 ## Code of Conduct
 
@@ -12,14 +12,14 @@ Before contributing code, assets, or documentation, please review our [Legal Dis
 
 You must adhere to the following rules:
 
-1. **Do not commit copyrighted audio files.** RRadio does not bundle audio. Tracks stream from remote preservation endpoints.
+1. **Do not commit copyrighted audio files.** TuneWheel does not bundle audio. Tracks stream from remote preservation endpoints.
 2. **Do not commit extracted game assets.** Do not commit files directly extracted from commercial game installations.
 3. **Respect trademarks.** Do not add official Rockstar Games trademarks, logos, or "R*" branding into UI elements or icons.
 4. **All contributions are licensed under GNU GPLv3.** By submitting a pull request, you agree that your contribution is licensed under the terms of the GNU General Public License version 3.
 
 ## Development Setup
 
-RRadio is a desktop application built with Tauri v2 (Rust backend) and React 19 / TypeScript (frontend).
+TuneWheel is a desktop application built with Tauri v2 (Rust backend) and React 19 / TypeScript (frontend).
 
 ### Prerequisites
 

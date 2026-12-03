@@ -146,8 +146,8 @@ export const OnboardingDialog: React.FC<OnboardingDialogProps> = ({
     if (!cId) {
       setOauthError(
         settings.language === 'en'
-          ? 'This version of RRadio does not have a public Google Client ID configured.'
-          : "Cette version de RRadio n'a pas d'ID client Google public configuré."
+          ? 'This version of TuneWheel does not have a public Google Client ID configured.'
+          : "Cette version de TuneWheel n'a pas d'ID client Google public configuré."
       );
       return;
     }

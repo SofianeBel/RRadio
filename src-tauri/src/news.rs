@@ -95,7 +95,7 @@ fn fetch_rockstar_news_blocking() -> Result<Vec<NewsItem>, String> {
         .get(NEWSWIRE_FEED_URL)
         .set("Accept", "application/json")
         .set("Origin", ROCKSTAR_SITE)
-        .set("User-Agent", "RRadio/0.1 Rockstar-Newswire")
+        .set("User-Agent", "TuneWheel/0.1 Rockstar-Newswire")
         .call()
         .map_err(|error| format!("Rockstar Newswire request failed: {error}"))?;
 

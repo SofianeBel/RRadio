@@ -304,7 +304,7 @@ export const App: React.FC = () => {
     let details: string | undefined;
     let state: string | undefined;
     let large_image: string | undefined = 'rradio_logo';
-    let large_text: string | undefined = 'RRadio GTA 6';
+    let large_text: string | undefined = 'TuneWheel GTA 6';
     let small_image: string | undefined = 'vice_city';
     let small_text: string | undefined = 'Vice City';
     let start_timestamp: number | undefined;

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capabilities for RRadio",
+  "description": "Default capabilities for TuneWheel",
   "windows": ["main", "news"],
   "permissions": [
     "core:default",

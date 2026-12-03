@@ -78,7 +78,7 @@ def test_oauth_simulation():
         with urllib.request.urlopen(req_code, timeout=5) as resp:
             html = resp.read().decode('utf-8')
             print(f"OAuth response status: {resp.status}, HTML length: {len(html)}")
-            assert "RRadio - Connexion Réussie" in html
+            assert "TuneWheel - Connexion Réussie" in html
             print("Verified: Browser received success page!")
     except Exception as e:
         print(f"OAuth redirect failed: {e}")

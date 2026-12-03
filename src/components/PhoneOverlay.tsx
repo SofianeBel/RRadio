@@ -506,7 +506,7 @@ export const PhoneOverlay: React.FC<PhoneOverlayProps> = ({
       <div className="phone-shell">
         <div data-phone="header" className="phone-hardware-top">
           <span className="phone-earpiece" aria-hidden="true" />
-          <span className="phone-maker" aria-hidden="true">{isGta4 ? 'badger' : 'RRadio'}</span>
+          <span className="phone-maker" aria-hidden="true">{isGta4 ? 'badger' : 'TuneWheel'}</span>
           <button type="button" data-phone="close" aria-label={t.phone.end} title={t.phone.end} onClick={onClose} className="phone-close">
             <X aria-hidden="true" />
           </button>

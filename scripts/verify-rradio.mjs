@@ -222,7 +222,7 @@ async function drive(feature) {
 
       // 1. Assert Step 1: Language selection
       console.log('[ASSERT] Checking Step 1 (Language)...');
-      await expectText(page, 'text=BIENVENUE SUR RRADIO', 'onboarding step 1 welcome title');
+      await expectText(page, 'text=BIENVENUE SUR TUNEWHEEL', 'onboarding step 1 welcome title');
       await expectText(page, 'text=Français', 'french language card');
       await expectText(page, 'text=English', 'english language card');
 
@@ -234,7 +234,7 @@ async function drive(feature) {
       console.log('[DRIVE] Switching to English...');
       await page.locator('button:has-text("English")').first().click();
       await page.waitForTimeout(300);
-      await expectText(page, 'text=WELCOME TO RRADIO', 'english welcome title');
+      await expectText(page, 'text=WELCOME TO TUNEWHEEL', 'english welcome title');
 
       const step1EnShot = path.join(targetDir, 'step1-language-en.png');
       await page.screenshot({ path: step1EnShot });
@@ -275,7 +275,7 @@ async function drive(feature) {
       console.log('[ASSERT] Checking Step 3 (Google connection & verification notice)...');
       await expectText(page, 'text=CONNEXION GOOGLE & YOUTUBE MUSIC', 'onboarding step 3 title');
       await expectText(page, 'text=AVIS DE VÉRIFICATION GOOGLE OAUTH', 'google verification notice heading');
-      await expectText(page, 'text=L\'application RRadio est actuellement en cours de vérification par Google', 'verification disclaimer text');
+      await expectText(page, 'text=L\'application TuneWheel est actuellement en cours de vérification par Google', 'verification disclaimer text');
       await expectText(page, 'text=SE CONNECTER AVEC GOOGLE', 'connect google button');
 
       const step3Shot = path.join(targetDir, 'step3-google-verification.png');
@@ -327,7 +327,7 @@ async function drive(feature) {
       console.log('[DRIVE] Clicking Replay Onboarding button...');
       await page.locator('button:has-text("REJOUER LE TUTORIEL DE BIENVENUE")').first().click();
       await page.waitForTimeout(500);
-      await expectText(page, 'text=BIENVENUE SUR RRADIO', 'reopened onboarding modal');
+      await expectText(page, 'text=BIENVENUE SUR TUNEWHEEL', 'reopened onboarding modal');
       console.log('[ASSERT] Replay onboarding successfully reopened wizard');
 
       const replayedShot = path.join(targetDir, 'onboarding-reopened.png');
@@ -358,7 +358,7 @@ async function drive(feature) {
       await page.screenshot({ path: shotPath });
       console.log(`[EVIDENCE] Captured: ${shotPath}`);
 
-      const errorTextLocator = page.locator('text=This version of RRadio does not have a public Google Client ID configured.');
+      const errorTextLocator = page.locator('text=This version of TuneWheel does not have a public Google Client ID configured.');
       const hasError = await errorTextLocator.isVisible();
       if (hasError) {
         throw new Error('ASSERT FAIL: Google Client ID missing error is displayed!');
