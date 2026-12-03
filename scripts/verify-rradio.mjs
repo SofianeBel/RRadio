@@ -26,6 +26,17 @@ async function checkPort(port) {
   });
 }
 
+// The Playwright npm version pins its own browser build; when that build is not
+// downloaded, fall back to the installed Google Chrome instead of failing every drive.
+async function launchBrowser() {
+  try {
+    return await chromium.launch({ headless: true });
+  } catch (err) {
+    if (!String(err.message).includes("Executable doesn't exist")) throw err;
+    return await chromium.launch({ headless: true, channel: 'chrome' });
+  }
+}
+
 async function doctor() {
   console.log('[DOCTOR] Checking RRadio verification preconditions...');
   const portUp = await checkPort(5173);
@@ -34,11 +45,29 @@ async function doctor() {
   const exeExists = fs.existsSync('src-tauri/target/debug/rradio.exe');
   console.log(`- Native debug binary (src-tauri/target/debug/rradio.exe): ${exeExists ? 'FOUND' : 'NOT BUILT (Run cargo build --manifest-path src-tauri/Cargo.toml)'}`);
 
-  const manifestExists = fs.existsSync('src/data/radioManifest.json');
-  console.log(`- Audio manifest (src/data/radioManifest.json): ${manifestExists ? 'OK (139 tracks)' : 'MISSING'}`);
+  let trackCount = 0;
+  if (fs.existsSync('src/data/radioManifest.json')) {
+    const manifest = JSON.parse(fs.readFileSync('src/data/radioManifest.json', 'utf8'));
+    trackCount = Object.values(manifest).reduce((n, tracks) => n + tracks.length, 0);
+  }
+  console.log(`- Audio manifest (src/data/radioManifest.json): ${trackCount ? `OK (${trackCount} tracks)` : 'MISSING'}`);
+
+  let browserOk = false;
+  try {
+    const b = await launchBrowser();
+    console.log(`- Headless browser: OK (${b.version()})`);
+    await b.close();
+    browserOk = true;
+  } catch (err) {
+    console.log(`- Headless browser: FAIL (${String(err.message).split('\n')[0]})`);
+  }
 
   if (!portUp) {
     console.error('[DOCTOR] FAIL: Dev server offline. Start it with `bun run dev` and retry.');
+    process.exit(1);
+  }
+  if (!browserOk || !trackCount) {
+    console.error('[DOCTOR] FAIL: no usable headless browser or empty audio manifest.');
     process.exit(1);
   }
   console.log('[DOCTOR] PASS: Environment healthy and ready for verification.');
@@ -61,7 +90,7 @@ async function drive(feature) {
   const targetDir = path.join(ARTIFACTS_DIR, feature);
   ensureDir(targetDir);
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchBrowser();
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await context.newPage();
 
