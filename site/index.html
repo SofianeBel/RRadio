@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-site-verification" content="vA_DSfchl6Kh6K100_4SOhKvSRMph7OR4Evqh63bFg8" />
   <link rel="icon" type="image/png" href="rradio-logo-120.png" />
-  <title>RRadio - GTA-style Radio Overlay for Windows</title>
+  <title>TuneWheel - GTA-style Radio Overlay for Windows</title>
   <style>
     :root {
       --bg: #0b0b0e;
@@ -50,10 +50,10 @@
 <main>
   <div class="top-bar">
     <div class="header-brand">
-      <img src="rradio-logo-120.png" alt="RRadio Logo" class="app-logo" />
+      <img src="rradio-logo-120.png" alt="TuneWheel Logo" class="app-logo" />
       <div>
         <span class="badge" data-i18n="badge">Windows Overlay Application</span>
-        <h1>RR<span>adio</span></h1>
+        <h1>Tune<span>Wheel</span></h1>
       </div>
     </div>
     <div class="lang-switcher">
@@ -63,7 +63,7 @@
   </div>
 
   <p data-i18n="intro">
-    <strong>RRadio</strong> is an open-source Windows desktop application that renders a transparent, non-intrusive radio HUD over your PC games. It emulates 8 authentic GTA Vice City style radio stations with 139 streaming tracks and integrates Discord Rich Presence.
+    <strong>TuneWheel</strong> is an open-source Windows desktop application that renders a transparent, non-intrusive radio HUD over your PC games. It emulates 8 authentic GTA Vice City style radio stations with 139 streaming tracks and integrates Discord Rich Presence.
   </p>
 
   <h2 data-i18n="h2_functionality">App Functionality</h2>
@@ -87,7 +87,7 @@
   </p>
 
   <footer>
-    <p>&copy; 2026 RRadio. All rights reserved.</p>
+    <p>&copy; 2026 TuneWheel. All rights reserved.</p>
   </footer>
 </main>
 
@@ -95,25 +95,30 @@
   const i18nData = {
     en: {
       badge: "Windows Overlay Application",
-      intro: "<strong>RRadio</strong> is an open-source Windows desktop application that renders a transparent, non-intrusive radio HUD over your PC games. It emulates 8 authentic GTA Vice City style radio stations with 139 streaming tracks and integrates Discord Rich Presence.",
+      intro: "<strong>TuneWheel</strong> is an open-source Windows desktop application that renders a transparent, non-intrusive radio HUD over your PC games. It emulates 8 authentic GTA Vice City style radio stations with 139 streaming tracks, adds a GTA IV theme with 6 more stations, and integrates Discord Rich Presence.",
       h2_functionality: "App Functionality",
       functionality: [
-        "<strong>Radio Stations:</strong> Stream 8 continuous GTA Vice City style radio stations with procedural tuning static audio effects, completely free and without requiring any user account.",
+        "<strong>Radio Stations:</strong> Stream 8 continuous GTA Vice City style radio stations with a recorded station-switch static sound, completely free and without requiring any user account.",
+        "<strong>Two Visual Themes:</strong> Switch between a GTA VI-inspired look and a GTA IV look with 6 extra stations, and choose a ribbon or circular wheel style.",
         "<strong>Curated Mixes:</strong> Enjoy built-in retro synthwave, 80s pop, and rock mixes playable immediately.",
-        "<strong>Optional On-Demand YouTube Music:</strong> Connect your personal Google account to browse and stream your own YouTube Music playlists directly from the in-game overlay."
+        "<strong>Optional On-Demand YouTube Music:</strong> Connect your personal Google account to browse and stream your own YouTube Music playlists directly from the in-game overlay.",
+        "<strong>Gamepad and Phone:</strong> Hold LB on a controller to open the wheel, or use the in-game phone (F5) to control playback.",
+        "<strong>Rockstar News Alerts:</strong> Optional pop-ups for new items from the public Rockstar Newswire, with a short alert sound. You can turn them off in Settings.",
+        "<strong>English and French:</strong> The app, its first-launch guide, and this website are available in both languages.",
+        "<strong>Update Check:</strong> TuneWheel can tell you when a new release is available on GitHub. You can turn this off in Settings."
       ],
       h2_transparency: "Google User Data & Transparency",
       transparency: `
-        <p><strong>Why does RRadio request access to your Google account?</strong></p>
-        <p>RRadio requests the sensitive scope <span class="code-badge">https://www.googleapis.com/auth/youtube.readonly</span> exclusively to:</p>
+        <p><strong>Why does TuneWheel request access to your Google account?</strong></p>
+        <p>TuneWheel requests the sensitive scope <span class="code-badge">https://www.googleapis.com/auth/youtube.readonly</span> exclusively to:</p>
         <ul>
           <li>Read titles, thumbnail covers, and track listings from your personal YouTube Music playlists.</li>
           <li>Display your playlists in the local On-Demand radio queue so you can play them in-game.</li>
         </ul>
         <p><strong>Data Privacy & Security Guarantees:</strong></p>
         <ul>
-          <li><strong>Read-Only:</strong> RRadio never writes, uploads, edits, likes, or deletes any content on your YouTube account.</li>
-          <li><strong>Local Storage Only:</strong> OAuth access and refresh tokens are stored strictly on your local PC. RRadio has no central server, backend database, or tracking services.</li>
+          <li><strong>Read-Only:</strong> TuneWheel never writes, uploads, edits, likes, or deletes any content on your YouTube account.</li>
+          <li><strong>Local Storage Only:</strong> OAuth access and refresh tokens are stored strictly on your local PC. TuneWheel has no central server, backend database, or tracking services.</li>
           <li><strong>No Data Transfer or Sale:</strong> Your personal data is never sold, shared, or transferred to third parties.</li>
         </ul>
       `,
@@ -124,25 +129,30 @@
     },
     fr: {
       badge: "Application Overlay Windows",
-      intro: "<strong>RRadio</strong> est une application Windows open-source qui affiche une radio façon GTA Vice City par-dessus vos jeux PC. Elle intègre 8 stations de radio authentiques avec 139 pistes en streaming et Discord Rich Presence.",
+      intro: "<strong>TuneWheel</strong> est une application Windows open-source qui affiche une radio façon GTA Vice City par-dessus vos jeux PC. Elle intègre 8 stations de radio authentiques avec 139 pistes en streaming un thème GTA IV avec 6 stations de plus, et Discord Rich Presence.",
       h2_functionality: "Fonctionnalités de l'application",
       functionality: [
-        "<strong>Stations de radio :</strong> Écoutez 8 stations inspirées de GTA Vice City avec bruit de friture procédural, sans aucun compte requis.",
+        "<strong>Stations de radio :</strong> Écoutez 8 stations inspirées de GTA Vice City avec un vrai son de friture enregistré lors du changement de station, sans aucun compte requis.",
+        "<strong>Deux thèmes visuels :</strong> Passez d'un style inspiré de GTA VI à un style GTA IV avec 6 stations en plus, et choisissez une roue en ruban ou en arc circulaire.",
         "<strong>Mixes intégrés :</strong> Profitez de mixes synthwave rétro, pop années 80 et hard rock immédiatement accessibles.",
-        "<strong>YouTube Music On-Demand (Optionnel) :</strong> Connectez votre compte Google pour parcourir et écouter vos playlists YouTube Music directement depuis le HUD en jeu."
+        "<strong>YouTube Music On-Demand (Optionnel) :</strong> Connectez votre compte Google pour parcourir et écouter vos playlists YouTube Music directement depuis le HUD en jeu.",
+        "<strong>Manette et téléphone :</strong> Maintenez LB sur une manette pour ouvrir la roue, ou utilisez le téléphone en jeu (F5) pour contrôler la lecture.",
+        "<strong>Alertes Rockstar News :</strong> Notifications optionnelles pour les nouveautés du Newswire public de Rockstar, avec un court son d'alerte. Désactivables dans les paramètres.",
+        "<strong>Anglais et français :</strong> L'application, son guide de premier lancement et ce site sont disponibles dans les deux langues.",
+        "<strong>Vérification des mises à jour :</strong> TuneWheel peut vous prévenir qu'une nouvelle version est disponible sur GitHub. Désactivable dans les paramètres."
       ],
       h2_transparency: "Transparence & Données Utilisateur Google",
       transparency: `
-        <p><strong>Pourquoi RRadio demande-t-il l'accès à votre compte Google ?</strong></p>
-        <p>RRadio demande le scope sensible <span class="code-badge">https://www.googleapis.com/auth/youtube.readonly</span> exclusivement pour :</p>
+        <p><strong>Pourquoi TuneWheel demande-t-il l'accès à votre compte Google ?</strong></p>
+        <p>TuneWheel demande le scope sensible <span class="code-badge">https://www.googleapis.com/auth/youtube.readonly</span> exclusivement pour :</p>
         <ul>
           <li>Lire les titres, pochettes et listes de morceaux de vos playlists YouTube Music personnelles.</li>
           <li>Afficher vos playlists dans la file d'attente locale On-Demand pour les écouter en jeu.</li>
         </ul>
         <p><strong>Garanties de Confidentialité & Sécurité :</strong></p>
         <ul>
-          <li><strong>Lecture seule stricte :</strong> RRadio ne modifie, ne téléverse, ne like et ne supprime aucun contenu sur votre compte.</li>
-          <li><strong>Stockage 100% local :</strong> Les jetons OAuth restent sur votre ordinateur. RRadio n'a aucun serveur distant, base de données ou service de pistage.</li>
+          <li><strong>Lecture seule stricte :</strong> TuneWheel ne modifie, ne téléverse, ne like et ne supprime aucun contenu sur votre compte.</li>
+          <li><strong>Stockage 100% local :</strong> Les jetons OAuth restent sur votre ordinateur. TuneWheel n'a aucun serveur distant, base de données ou service de pistage.</li>
           <li><strong>Aucun partage de données :</strong> Vos données personnelles ne sont jamais vendues, transmises ou partagées avec des tiers.</li>
         </ul>
       `,
