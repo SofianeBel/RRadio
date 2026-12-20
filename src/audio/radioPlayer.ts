@@ -271,6 +271,8 @@ class RadioPlayer {
 
     this.currentMode = 'radio';
     this.currentStationId = stationId;
+    // Tuning is a play request; muting On-Demand used to leave this false and silence every station
+    this.isPlaying = true;
     this.onDemandTrack = null;
     this.isYouTube = false;
     this.radioErrorStreak = 0;
@@ -321,6 +323,8 @@ class RadioPlayer {
     this.currentStationId = 'ondemand';
     this.onDemandTrack = trackMeta;
     this.hasFiredEnded = false;
+    // Picking a track is a play request; mute alone keeps it silent
+    this.isPlaying = !this.isMuted;
     this.clearPreload();
     this.stopTuningStatic(true);
     this.loadToken++;
