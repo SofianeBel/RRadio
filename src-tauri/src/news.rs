@@ -131,6 +131,10 @@ fn parse_newswire_response(body: &str) -> Result<Vec<NewsItem>, String> {
         .take(MAX_ITEMS * 2)
         .filter_map(parse_news_item)
         .collect::<Vec<_>>();
+    // A format change upstream must surface as an error, not as an empty feed
+    if items.is_empty() && !results.is_empty() {
+        return Err("Rockstar Newswire posts could not be parsed".to_string());
+    }
     items.sort_unstable_by(|left, right| right.0.cmp(&left.0));
 
     Ok(items
@@ -199,7 +203,9 @@ pub(crate) fn is_official_article_url(url: &str) -> bool {
 }
 
 fn parse_newswire_timestamp(timestamp: &str) -> Option<PublishedKey> {
-    let (date, time) = timestamp.split_once(", ")?;
+    // Rockstar's formatter may put U+202F or U+00A0 where a plain space used to be
+    let (date, time) = timestamp.split_once(',')?;
+    let time = time.trim_start_matches(char::is_whitespace);
     let mut date = date.split('/');
     let month = date.next()?.parse::<u8>().ok()?;
     let day = date.next()?.parse::<u8>().ok()?;
@@ -208,7 +214,8 @@ fn parse_newswire_timestamp(timestamp: &str) -> Option<PublishedKey> {
         return None;
     }
 
-    let (clock, meridiem) = time.split_once(' ')?;
+    let (clock, meridiem) = time.split_once(char::is_whitespace)?;
+    let meridiem = meridiem.trim_start_matches(char::is_whitespace);
     let mut clock = clock.split(':');
     let hour = clock.next()?.parse::<u8>().ok()?;
     let minute = clock.next()?.parse::<u8>().ok()?;
@@ -284,6 +291,19 @@ mod tests {
         assert_eq!(
             parse_newswire_timestamp("9/10/26, 12:00 PM"),
             Some((2026, 9, 10, 12, 0))
+        );
+    }
+
+    #[test]
+    fn parses_timestamps_with_unicode_spaces() {
+        // Live Newswire format since late 2026: "11/19/26, 3:00\u{202f}PM"
+        assert_eq!(
+            parse_newswire_timestamp("11/19/26, 3:00\u{202f}PM"),
+            Some((2026, 11, 19, 15, 0))
+        );
+        assert_eq!(
+            parse_newswire_timestamp("11/5/26,\u{a0}10:00\u{a0}AM"),
+            Some((2026, 11, 5, 10, 0))
         );
     }
 }
