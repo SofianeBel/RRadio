@@ -1,5 +1,4 @@
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
@@ -9,6 +8,93 @@ pub mod news;
 mod news_window;
 
 static IS_OVERLAY_OPEN: AtomicBool = AtomicBool::new(false);
+
+/// A key the overlay navigates with, named like the DOM `KeyboardEvent` it replays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+struct NavKey {
+    key: &'static str,
+    code: &'static str,
+}
+
+const VK_BACK: u32 = 0x08;
+const VK_RETURN: u32 = 0x0D;
+const VK_MENU: u32 = 0x12;
+const VK_ESCAPE: u32 = 0x1B;
+const VK_LEFT: u32 = 0x25;
+const VK_UP: u32 = 0x26;
+const VK_RIGHT: u32 = 0x27;
+const VK_DOWN: u32 = 0x28;
+const VK_A: u32 = 0x41;
+const VK_D: u32 = 0x44;
+const VK_Q: u32 = 0x51;
+const VK_LMENU: u32 = 0xA4;
+const VK_RMENU: u32 = 0xA5;
+
+/// The overlay never takes focus, so these keys reach the webview only through the global hook.
+fn nav_key_for(vk: u32) -> Option<NavKey> {
+    let (key, code) = match vk {
+        VK_LEFT => ("ArrowLeft", "ArrowLeft"),
+        VK_RIGHT => ("ArrowRight", "ArrowRight"),
+        VK_UP => ("ArrowUp", "ArrowUp"),
+        VK_DOWN => ("ArrowDown", "ArrowDown"),
+        VK_RETURN => ("Enter", "Enter"),
+        VK_ESCAPE => ("Escape", "Escape"),
+        VK_BACK => ("Backspace", "Backspace"),
+        VK_A => ("a", "KeyA"),
+        VK_D => ("d", "KeyD"),
+        _ => return None,
+    };
+    Some(NavKey { key, code })
+}
+
+/// Low-level keyboard hook on its own thread. rdev 0.5 called GetMessage once instead of
+/// looping, so the first thread message ended its listener and Windows dropped the hook.
+#[cfg(target_os = "windows")]
+mod key_hook {
+    use std::sync::mpsc::SyncSender;
+    use std::sync::OnceLock;
+    use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        CallNextHookEx, GetMessageW, SetWindowsHookExW, UnhookWindowsHookEx, HHOOK, KBDLLHOOKSTRUCT,
+        MSG, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
+    };
+
+    /// Virtual-key code and whether it was pressed (true) or released (false).
+    pub type RawKey = (u32, bool);
+
+    static SENDER: OnceLock<SyncSender<RawKey>> = OnceLock::new();
+
+    // Only queues the key: Windows silently unhooks a low-level hook that answers slowly.
+    unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+        if code >= 0 {
+            let pressed = match wparam.0 as u32 {
+                WM_KEYDOWN | WM_SYSKEYDOWN => Some(true),
+                WM_KEYUP | WM_SYSKEYUP => Some(false),
+                _ => None,
+            };
+            if let (Some(pressed), Some(tx)) = (pressed, SENDER.get()) {
+                let info = &*(lparam.0 as *const KBDLLHOOKSTRUCT);
+                let _ = tx.try_send((info.vkCode, pressed));
+            }
+        }
+        CallNextHookEx(HHOOK::default(), code, wparam, lparam)
+    }
+
+    pub fn run(tx: SyncSender<RawKey>) -> Result<(), String> {
+        SENDER
+            .set(tx)
+            .map_err(|_| "keyboard hook already running".to_string())?;
+        unsafe {
+            let hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(hook_proc), HINSTANCE::default(), 0)
+                .map_err(|error| format!("SetWindowsHookExW failed: {error}"))?;
+            let mut msg = MSG::default();
+            while GetMessageW(&mut msg, HWND(std::ptr::null_mut()), 0, 0).as_bool() {}
+            let _ = UnhookWindowsHookEx(hook);
+        }
+        Err("keyboard hook message loop ended".to_string())
+    }
+}
+
 
 #[derive(Debug, Clone, Copy, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -594,81 +680,53 @@ pub fn run() {
                 });
             }
 
-            let hold_handle = app.handle().clone();
-            std::thread::spawn(move || {
-                let is_alt_down = Arc::new(AtomicBool::new(false));
-                let is_q_active = Arc::new(AtomicBool::new(false));
+            #[cfg(target_os = "windows")]
+            {
+                let (key_tx, key_rx) = std::sync::mpsc::sync_channel::<key_hook::RawKey>(256);
+                std::thread::Builder::new()
+                    .name("keyboard-hook".into())
+                    .spawn(move || {
+                        if let Err(error) = key_hook::run(key_tx) {
+                            eprintln!("Global keyboard hook stopped: {error}");
+                        }
+                    })?;
 
-        let callback = move |event: rdev::Event| {
-                    match event.event_type {
-                        rdev::EventType::KeyPress(key) => {
-                            if IS_OVERLAY_OPEN.load(Ordering::SeqCst) {
-                                match key {
-                                    rdev::Key::KeyD | rdev::Key::RightArrow => {
-                                        let _ = hold_handle.emit("global_nav_next", ());
+                let key_handle = app.handle().clone();
+                std::thread::Builder::new()
+                    .name("keyboard-relay".into())
+                    .spawn(move || {
+                        let mut alt_down = false;
+                        let mut hold_active = false;
+                        for (vk, pressed) in key_rx {
+                            match vk {
+                                VK_MENU | VK_LMENU | VK_RMENU => {
+                                    alt_down = pressed;
+                                    if !pressed && hold_active {
+                                        hold_active = false;
+                                        let _ = key_handle.emit("global_overlay_hide", ());
                                     }
-                                    rdev::Key::KeyA | rdev::Key::LeftArrow => {
-                                        let _ = hold_handle.emit("global_nav_prev", ());
-                                    }
-                                    rdev::Key::Return => {
-                                        let _ = hold_handle.emit("global_nav_confirm", ());
-                                    }
-                                    rdev::Key::Escape => {
-                                        let _ = hold_handle.emit("global_nav_back", ());
-                                    }
-                                    rdev::Key::Unknown(code) => {
-                                        if code == 32 {
-                                            let _ = hold_handle.emit("global_nav_next", ());
-                                        } else if code == 30 {
-                                            let _ = hold_handle.emit("global_nav_prev", ());
-                                        } else if code == 28 {
-                                            let _ = hold_handle.emit("global_nav_confirm", ());
-                                        } else if code == 1 {
-                                            let _ = hold_handle.emit("global_nav_back", ());
-                                        }
-                                    }
-                                    _ => {}
                                 }
-                            }
-
-                            match key {
-                                rdev::Key::Alt | rdev::Key::AltGr => {
-                                    is_alt_down.store(true, Ordering::SeqCst);
-                                }
-                                rdev::Key::KeyQ | rdev::Key::KeyA => {
-                                    if is_alt_down.load(Ordering::SeqCst)
-                                        && !is_q_active.swap(true, Ordering::SeqCst)
-                                    {
-                                        let _ = hold_handle.emit("global_overlay_show", ());
+                                // Alt+Q / Alt+A: show while held
+                                VK_Q | VK_A => {
+                                    if pressed && alt_down && !hold_active {
+                                        hold_active = true;
+                                        let _ = key_handle.emit("global_overlay_show", ());
+                                    } else if !pressed && hold_active {
+                                        hold_active = false;
+                                        let _ = key_handle.emit("global_overlay_hide", ());
                                     }
                                 }
                                 _ => {}
                             }
-                        }
-                        rdev::EventType::KeyRelease(key) => {
-                            match key {
-                                rdev::Key::Alt | rdev::Key::AltGr => {
-                                    is_alt_down.store(false, Ordering::SeqCst);
-                                    if is_q_active.swap(false, Ordering::SeqCst) {
-                                        let _ = hold_handle.emit("global_overlay_hide", ());
-                                    }
+
+                            if pressed && !alt_down && IS_OVERLAY_OPEN.load(Ordering::SeqCst) {
+                                if let Some(nav) = nav_key_for(vk) {
+                                    let _ = key_handle.emit("global_nav_key", nav);
                                 }
-                                rdev::Key::KeyQ | rdev::Key::KeyA => {
-                                    if is_q_active.swap(false, Ordering::SeqCst) {
-                                        let _ = hold_handle.emit("global_overlay_hide", ());
-                                    }
-                                }
-                                _ => {}
                             }
                         }
-                        _ => {}
-                    }
-                };
-
-                if let Err(error) = rdev::listen(callback) {
-                    eprintln!("Global hook listener error: {:?}", error);
-                }
-            });
+                    })?;
+            }
 
             Ok(())
         })

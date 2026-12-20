@@ -762,10 +762,6 @@ export const App: React.FC = () => {
       onOpenSettings: () => { if (!isCancelled) handlersRef.current.onOpenSettings(); },
       onTogglePhone: () => { if (!isCancelled) handlersRef.current.onTogglePhone(); },
       onToggleMode: () => { if (!isCancelled) handlersRef.current.onToggleMode(); },
-      onNext: () => { if (!isCancelled) handlersRef.current.onNext(); },
-      onPrev: () => { if (!isCancelled) handlersRef.current.onPrev(); },
-      onConfirm: () => { if (!isCancelled) handlersRef.current.onConfirm(); },
-      onBack: () => { if (!isCancelled) handlersRef.current.onNavigateBack(); },
       onSeekEnd: () => { if (!isCancelled) handlersRef.current.onSeekEnd(); }
     }).then(fn => {
       if (isCancelled) {

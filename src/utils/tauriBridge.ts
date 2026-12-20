@@ -92,12 +92,10 @@ export interface GlobalEventCallbacks {
   onOpenSettings: () => void;
   onToggleMode: () => void;
   onTogglePhone: () => void;
-  onNext?: () => void;
-  onPrev?: () => void;
-  onConfirm?: () => void;
-  onBack?: () => void;
   onSeekEnd?: () => void;
 }
+
+const DUPLICATE_KEY_MS = 120;
 
 export const listenToGlobalOverlayEvents = async (
   callbacks: GlobalEventCallbacks
@@ -126,17 +124,30 @@ export const listenToGlobalOverlayEvents = async (
     const unlistenPhone = await listen('global_phone_toggle', () => {
       callbacks.onTogglePhone();
     });
-    const unlistenNext = await listen('global_nav_next', () => {
-      if (callbacks.onNext) callbacks.onNext();
-    });
-    const unlistenPrev = await listen('global_nav_prev', () => {
-      if (callbacks.onPrev) callbacks.onPrev();
-    });
-    const unlistenConfirm = await listen('global_nav_confirm', () => {
-      if (callbacks.onConfirm) callbacks.onConfirm();
-    });
-    const unlistenBack = await listen('global_nav_back', () => {
-      if (callbacks.onBack) callbacks.onBack();
+    // The overlay never takes focus, so the native hook relays navigation keys.
+    // Replaying them as keydown gives the wheel and the phone one keyboard path.
+    // If the overlay does have focus, the real key arrives too: keep the first copy.
+    const lastReal = new Map<string, number>();
+    const lastReplayed = new Map<string, number>();
+    const dropDuplicate = (event: KeyboardEvent) => {
+      if (!event.isTrusted) return;
+      const now = performance.now();
+      if (now - (lastReplayed.get(event.code) ?? -Infinity) < DUPLICATE_KEY_MS) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        return;
+      }
+      lastReal.set(event.code, now);
+    };
+    window.addEventListener('keydown', dropDuplicate, true);
+    const unlistenNavKey = await listen<{ key: string; code: string }>('global_nav_key', ({ payload }) => {
+      const now = performance.now();
+      if (now - (lastReal.get(payload.code) ?? -Infinity) < DUPLICATE_KEY_MS) return;
+      lastReplayed.set(payload.code, now);
+      const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
+      target.dispatchEvent(new KeyboardEvent('keydown', {
+        key: payload.key, code: payload.code, bubbles: true, cancelable: true
+      }));
     });
     const unlistenSeek = await listen('global_seek_end', () => {
       if (callbacks.onSeekEnd) callbacks.onSeekEnd();
@@ -150,10 +161,8 @@ export const listenToGlobalOverlayEvents = async (
       unlistenSettings();
       unlistenMode();
       unlistenPhone();
-      unlistenNext();
-      unlistenPrev();
-      unlistenConfirm();
-      unlistenBack();
+      unlistenNavKey();
+      window.removeEventListener('keydown', dropDuplicate, true);
       unlistenSeek();
     };
   } catch (e) {
