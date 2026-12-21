@@ -542,7 +542,8 @@ const RadioWheelBase: React.FC<RadioWheelProps> = ({
           {/* ========================================================================= */}
           {/* METADATA STACK (Directly Below Selected Card)                              */}
           {/* ========================================================================= */}
-          <div className="radio-hud-metadata flex flex-col items-center text-center mt-2 pointer-events-none">
+          {/* The native window region (SetWindowRgn) clips drawing too: without a hit region the titles are invisible in the exe */}
+          <div className="radio-hud-metadata flex flex-col items-center text-center mt-2 pointer-events-none" data-native-hit-region="rect">
             
             {/* Horizontal Underline Separator Bar */}
             <div className="radio-hud-separator w-[110px] h-[2.5px] bg-[#F1F3F5] shadow-[0_1px_2px_rgba(0,0,0,0.9)] mb-1" />
